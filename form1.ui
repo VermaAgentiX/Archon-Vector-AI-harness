@@ -1,0 +1,1375 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>NexusWindow</class>
+ <widget class="QMainWindow" name="NexusWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1480</width>
+    <height>920</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>NEXUS-OS // Neural Sci-Fi Computer Controller</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="rootLayout">
+    <property name="spacing">
+     <number>10</number>
+    </property>
+    <property name="leftMargin">
+     <number>10</number>
+    </property>
+    <property name="topMargin">
+     <number>10</number>
+    </property>
+    <property name="rightMargin">
+     <number>10</number>
+    </property>
+    <property name="bottomMargin">
+     <number>10</number>
+    </property>
+    <item>
+     <widget class="QFrame" name="sidebarFrame">
+      <property name="minimumSize">
+       <size>
+        <width>220</width>
+        <height>0</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>240</width>
+        <height>16777215</height>
+       </size>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <layout class="QVBoxLayout" name="sidebarLayout">
+       <property name="spacing">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>12</number>
+       </property>
+       <property name="topMargin">
+        <number>14</number>
+       </property>
+       <property name="rightMargin">
+        <number>12</number>
+       </property>
+       <property name="bottomMargin">
+        <number>12</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblBrandTitle">
+         <property name="text">
+          <string>NEXUS NODES</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblBrandSub">
+         <property name="text">
+          <string>// NEURAL SYS CONTROLLER</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblNavWorkspace">
+         <property name="text">
+          <string>WORKSPACE</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavCommand">
+         <property name="text">
+          <string>01  Command Deck</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavTopology">
+         <property name="text">
+          <string>02  Agent Topology</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblNavSystems">
+         <property name="text">
+          <string>SYSTEMS &amp; TOOLS</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavProcesses">
+         <property name="text">
+          <string>03  Process Matrix</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavTerminal">
+         <property name="text">
+          <string>04  Terminal &amp; Clip</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavMcp">
+         <property name="text">
+          <string>05  MCP Uplink</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="sidebarSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSideTelemetry">
+         <property name="text">
+          <string>LIVE TELEMETRY</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSideCpu">
+         <property name="text">
+          <string>CPU: --%</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QProgressBar" name="barSideCpu">
+         <property name="value">
+          <number>0</number>
+         </property>
+         <property name="textVisible">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSideRam">
+         <property name="text">
+          <string>RAM: --%</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QProgressBar" name="barSideRam">
+         <property name="value">
+          <number>0</number>
+         </property>
+         <property name="textVisible">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSideDisk">
+         <property name="text">
+          <string>DISK: --%</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QProgressBar" name="barSideDisk">
+         <property name="value">
+          <number>0</number>
+         </property>
+         <property name="textVisible">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSideMcp">
+         <property name="text">
+          <string>● FASTMCP :8765</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QVBoxLayout" name="workspaceCol">
+      <property name="spacing">
+       <number>8</number>
+      </property>
+      <item>
+       <widget class="QFrame" name="topBarFrame">
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <layout class="QHBoxLayout" name="topBarLayout">
+         <property name="spacing">
+          <number>10</number>
+         </property>
+         <property name="leftMargin">
+          <number>12</number>
+         </property>
+         <property name="topMargin">
+          <number>8</number>
+         </property>
+         <property name="rightMargin">
+          <number>12</number>
+         </property>
+         <property name="bottomMargin">
+          <number>8</number>
+         </property>
+         <item>
+          <layout class="QVBoxLayout" name="topTitleCol">
+           <property name="spacing">
+            <number>1</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="lblStatusOnline">
+             <property name="text">
+              <string>● SYS.ONLINE // NEXUS.CONSOLE v4.0</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="lblHostMeta">
+             <property name="text">
+              <string>HOST: INITIALIZING...</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="topSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="editQuickCmd">
+           <property name="minimumSize">
+            <size>
+             <width>250</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="placeholderText">
+            <string>Quick Cmd (Ctrl+K): mute, screenshot, notepad, lock, mcp...</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblMcpPill">
+           <property name="text">
+            <string>FASTMCP :8765</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblClock">
+           <property name="text">
+            <string>00:00:00</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboTheme"/>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnToggleLog">
+           <property name="text">
+            <string>STREAM</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="alertFrame">
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <layout class="QHBoxLayout" name="alertLayout">
+         <property name="leftMargin">
+          <number>12</number>
+         </property>
+         <property name="topMargin">
+          <number>6</number>
+         </property>
+         <property name="rightMargin">
+          <number>12</number>
+         </property>
+         <property name="bottomMargin">
+          <number>6</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblAlertText">
+           <property name="text">
+            <string>ALERT</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="alertSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnAckAlert">
+           <property name="text">
+            <string>ACKNOWLEDGE</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QSplitter" name="centerSplitter">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <widget class="QStackedWidget" name="mainStack">
+         <property name="currentIndex">
+          <number>0</number>
+         </property>
+         <widget class="QWidget" name="pageCommand">
+          <layout class="QVBoxLayout" name="pageCommandLayout">
+           <property name="contentsMargins" stdset="0">
+            <rect>
+             <x>0</x>
+             <y>0</y>
+             <width>0</width>
+             <height>0</height>
+            </rect>
+           </property>
+           <item>
+            <widget class="QScrollArea" name="scrollCommand">
+             <property name="widgetResizable">
+              <bool>true</bool>
+             </property>
+             <widget class="QWidget" name="scrollCommandContents">
+              <layout class="QVBoxLayout" name="commandInnerLayout">
+               <property name="spacing">
+                <number>12</number>
+               </property>
+               <property name="leftMargin">
+                <number>4</number>
+               </property>
+               <property name="topMargin">
+                <number>4</number>
+               </property>
+               <property name="rightMargin">
+                <number>4</number>
+               </property>
+               <property name="bottomMargin">
+                <number>4</number>
+               </property>
+               <item>
+                <widget class="QFrame" name="heroSvgContainer">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>270</height>
+                  </size>
+                 </property>
+                 <property name="frameShape">
+                  <enum>QFrame::StyledPanel</enum>
+                 </property>
+                 <layout class="QVBoxLayout" name="heroSvgLayout">
+                  <property name="leftMargin">
+                   <number>2</number>
+                  </property>
+                  <property name="topMargin">
+                   <number>2</number>
+                  </property>
+                  <property name="rightMargin">
+                   <number>2</number>
+                  </property>
+                  <property name="bottomMargin">
+                   <number>2</number>
+                  </property>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="kpiRowLayout">
+                 <property name="spacing">
+                  <number>10</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="kpiCard1">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="kpi1Lay">
+                    <item>
+                     <widget class="QLabel" name="lblKpi1Head">
+                      <property name="text">
+                       <string>01 // CPU ENGINE</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblKpiCpu">
+                      <property name="text">
+                       <string>--%</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblKpiCpuSub">
+                      <property name="text">
+                       <string>-- MHz</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="kpiCard2">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="kpi2Lay">
+                    <item>
+                     <widget class="QLabel" name="lblKpi2Head">
+                      <property name="text">
+                       <string>02 // MEMORY POOL</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblKpiRam">
+                      <property name="text">
+                       <string>-- GB</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblKpiRamSub">
+                      <property name="text">
+                       <string>DISK --%</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="kpiCard3">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="kpi3Lay">
+                    <item>
+                     <widget class="QLabel" name="lblKpi3Head">
+                      <property name="text">
+                       <string>03 // NETWORK I/O</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblKpiNet">
+                      <property name="text">
+                       <string>0.0 KB/s</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblKpiNetSub">
+                      <property name="text">
+                       <string>PROCS: --</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="kpiCard4">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="kpi4Lay">
+                    <item>
+                     <widget class="QLabel" name="lblKpi4Head">
+                      <property name="text">
+                       <string>04 // MCP TELEMETRY</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblKpiMcp">
+                      <property name="text">
+                       <string>0 CALLS</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblKpiMcpSub">
+                      <property name="text">
+                       <string>STANDBY</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <layout class="QGridLayout" name="controlNodesGrid">
+                 <property name="spacing">
+                  <number>12</number>
+                 </property>
+                 <item row="0" column="0">
+                  <widget class="QFrame" name="cardAudio">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="audioCardLay">
+                    <item>
+                     <widget class="QLabel" name="lblAudioTag">
+                      <property name="text">
+                       <string>NODE 01 // AUDIO ENGINE</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblVolValue">
+                      <property name="text">
+                       <string>Master Volume: --%</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="volSliderRow">
+                      <item>
+                       <widget class="QSlider" name="volSlider">
+                        <property name="maximum">
+                         <number>100</number>
+                        </property>
+                        <property name="orientation">
+                         <enum>Qt::Horizontal</enum>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="btnMute">
+                        <property name="text">
+                         <string>MUTE</string>
+                        </property>
+                        <property name="checkable">
+                         <bool>true</bool>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="mediaBtnRow">
+                      <item>
+                       <widget class="QPushButton" name="btnMediaPrev">
+                        <property name="text">
+                         <string>&lt;&lt; PREV</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="btnMediaPlay">
+                        <property name="text">
+                         <string>PLAY / PAUSE</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="btnMediaNext">
+                        <property name="text">
+                         <string>NEXT &gt;&gt;</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="btnMediaStop">
+                        <property name="text">
+                         <string>STOP</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QFrame" name="cardDisplay">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="displayCardLay">
+                    <item>
+                     <widget class="QLabel" name="lblOpticsTag">
+                      <property name="text">
+                       <string>NODE 02 // OPTICS &amp; DISPLAY</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblBrightValue">
+                      <property name="text">
+                       <string>Display Luminance: --%</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="brightRow">
+                      <item>
+                       <widget class="QSlider" name="brightSlider">
+                        <property name="maximum">
+                         <number>100</number>
+                        </property>
+                        <property name="orientation">
+                         <enum>Qt::Horizontal</enum>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="btnScreenshot">
+                        <property name="text">
+                         <string>CAPTURE SCREEN</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="lblScreenshotPreview">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>72</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string>SCREENSHOT BUFFER READY</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item row="1" column="0">
+                  <widget class="QFrame" name="cardLauncher">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="launcherCardLay">
+                    <item>
+                     <widget class="QLabel" name="lblLaunchTag">
+                      <property name="text">
+                       <string>NODE 03 // APP &amp; URL DISPATCHER</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <layout class="QGridLayout" name="appButtonsGrid">
+                      <item row="0" column="0">
+                       <widget class="QPushButton" name="btnAppNotepad">
+                        <property name="text">
+                         <string>NOTEPAD</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="0" column="1">
+                       <widget class="QPushButton" name="btnAppCalc">
+                        <property name="text">
+                         <string>CALC</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="0" column="2">
+                       <widget class="QPushButton" name="btnAppExplorer">
+                        <property name="text">
+                         <string>EXPLORER</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="0" column="3">
+                       <widget class="QPushButton" name="btnAppTerminal">
+                        <property name="text">
+                         <string>TERMINAL</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="0">
+                       <widget class="QPushButton" name="btnAppTaskMgr">
+                        <property name="text">
+                         <string>TASK MGR</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="1">
+                       <widget class="QPushButton" name="btnAppSettings">
+                        <property name="text">
+                         <string>SETTINGS</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="2">
+                       <widget class="QPushButton" name="btnAppEdge">
+                        <property name="text">
+                         <string>EDGE</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="3">
+                       <widget class="QPushButton" name="btnAppChrome">
+                        <property name="text">
+                         <string>CHROME</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="customLaunchRow">
+                      <item>
+                       <widget class="QLineEdit" name="editLaunchTarget">
+                        <property name="placeholderText">
+                         <string>Executable path or https:// URL...</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="btnLaunchTarget">
+                        <property name="text">
+                         <string>DISPATCH</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item row="1" column="1">
+                  <widget class="QFrame" name="cardPower">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="powerCardLay">
+                    <item>
+                     <widget class="QLabel" name="lblPowerTag">
+                      <property name="text">
+                       <string>NODE 04 // CIRCUIT BREAKER &amp; POWER</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <layout class="QGridLayout" name="powerBtnGrid">
+                      <item row="0" column="0">
+                       <widget class="QPushButton" name="btnPowerLock">
+                        <property name="text">
+                         <string>LOCK WORKSTATION</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="0" column="1">
+                       <widget class="QPushButton" name="btnPowerSleep">
+                        <property name="text">
+                         <string>SLEEP MODE</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="0">
+                       <widget class="QPushButton" name="btnPowerRestart">
+                        <property name="text">
+                         <string>RESTART (10s)</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="1">
+                       <widget class="QPushButton" name="btnPowerShutdown">
+                        <property name="text">
+                         <string>SHUTDOWN (10s)</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="2" column="0" colspan="2">
+                       <widget class="QPushButton" name="btnPowerAbort">
+                        <property name="text">
+                         <string>ABORT PENDING SHUTDOWN</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </widget>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageTopology">
+          <layout class="QVBoxLayout" name="pageTopologyLay">
+           <property name="spacing">
+            <number>10</number>
+           </property>
+           <item>
+            <widget class="QScrollArea" name="scrollTopology">
+             <property name="widgetResizable">
+              <bool>true</bool>
+             </property>
+             <widget class="QWidget" name="scrollTopologyContents">
+              <layout class="QVBoxLayout" name="topoInnerLay">
+               <property name="spacing">
+                <number>12</number>
+               </property>
+               <item>
+                <widget class="QFrame" name="agentFlowSvgContainer">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>290</height>
+                  </size>
+                 </property>
+                 <property name="frameShape">
+                  <enum>QFrame::StyledPanel</enum>
+                 </property>
+                 <layout class="QVBoxLayout" name="agentFlowSvgLayout">
+                  <property name="leftMargin">
+                   <number>2</number>
+                  </property>
+                  <property name="topMargin">
+                   <number>2</number>
+                  </property>
+                  <property name="rightMargin">
+                   <number>2</number>
+                  </property>
+                  <property name="bottomMargin">
+                   <number>2</number>
+                  </property>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="topoBottomRow">
+                 <property name="spacing">
+                  <number>12</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="telemetryCoreSvgContainer">
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>250</height>
+                    </size>
+                   </property>
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="telemetryCoreSvgLayout">
+                    <property name="leftMargin">
+                     <number>2</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>2</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>2</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>2</number>
+                    </property>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="resourceSankeySvgContainer">
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>250</height>
+                    </size>
+                   </property>
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="resourceSankeySvgLayout">
+                    <property name="leftMargin">
+                     <number>2</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>2</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>2</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>2</number>
+                    </property>
+                   </layout>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </widget>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageProcesses">
+          <layout class="QVBoxLayout" name="procPageLay">
+           <property name="spacing">
+            <number>8</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="lblProcHeader">
+             <property name="text">
+              <string>RUNNING PROCESSES MATRIX</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="procControlsRow">
+             <item>
+              <widget class="QLineEdit" name="editProcFilter">
+               <property name="placeholderText">
+                <string>Live filter by process name or PID...</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="comboProcSort">
+               <item>
+                <property name="text">
+                 <string>cpu</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>memory</string>
+                </property>
+               </item>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnRefreshProc">
+               <property name="text">
+                <string>REFRESH</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnKillProc">
+               <property name="text">
+                <string>TERMINATE PID</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tableProcesses"/>
+           </item>
+           <item>
+            <widget class="QLabel" name="lblWinHeader">
+             <property name="text">
+              <string>DESKTOP WINDOW ORCHESTRATOR</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="winControlsRow">
+             <item>
+              <widget class="QPushButton" name="btnRefreshWin">
+               <property name="text">
+                <string>SCAN WINDOWS</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnWinFocus">
+               <property name="text">
+                <string>FOCUS</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnWinMin">
+               <property name="text">
+                <string>MINIMIZE</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnWinMax">
+               <property name="text">
+                <string>MAXIMIZE</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnWinClose">
+               <property name="text">
+                <string>CLOSE</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="winSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tableWindows"/>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageTerminal">
+          <layout class="QVBoxLayout" name="termPageLay">
+           <property name="spacing">
+            <number>10</number>
+           </property>
+           <item>
+            <widget class="QFrame" name="cardClipboard">
+             <property name="frameShape">
+              <enum>QFrame::StyledPanel</enum>
+             </property>
+             <layout class="QVBoxLayout" name="clipLay">
+              <item>
+               <widget class="QLabel" name="lblClipHeader">
+                <property name="text">
+                 <string>SYSTEM CLIPBOARD SYNC</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPlainTextEdit" name="editClipboard">
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>90</height>
+                 </size>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="clipBtnRow">
+                <item>
+                 <widget class="QPushButton" name="btnReadClip">
+                  <property name="text">
+                   <string>READ CLIPBOARD</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnWriteClip">
+                  <property name="text">
+                   <string>WRITE TO CLIPBOARD</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="clipSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QFrame" name="cardShell">
+             <property name="frameShape">
+              <enum>QFrame::StyledPanel</enum>
+             </property>
+             <layout class="QVBoxLayout" name="shellLay">
+              <item>
+               <widget class="QLabel" name="lblShellHeader">
+                <property name="text">
+                 <string>POWERSHELL TACTICAL TERMINAL</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="presetRow">
+                <item>
+                 <widget class="QPushButton" name="btnPresetSys">
+                  <property name="text">
+                   <string>SYSTEM INFO</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnPresetNet">
+                  <property name="text">
+                   <string>NETWORK IP</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnPresetProc">
+                  <property name="text">
+                   <string>TOP CPU</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnPresetDisk">
+                  <property name="text">
+                   <string>DISK DRIVES</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="presetSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="shellInputRow">
+                <item>
+                 <widget class="QLineEdit" name="editShellCmd">
+                  <property name="placeholderText">
+                   <string>Enter PowerShell command and press Enter...</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnRunShell">
+                  <property name="text">
+                   <string>EXECUTE</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QPlainTextEdit" name="txtShellOutput">
+                <property name="readOnly">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageMcp">
+          <layout class="QVBoxLayout" name="mcpPageLay">
+           <property name="spacing">
+            <number>10</number>
+           </property>
+           <item>
+            <widget class="QFrame" name="mcpBusSvgContainer">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>260</height>
+              </size>
+             </property>
+             <property name="frameShape">
+              <enum>QFrame::StyledPanel</enum>
+             </property>
+             <layout class="QVBoxLayout" name="mcpBusSvgLayout">
+              <property name="leftMargin">
+               <number>2</number>
+              </property>
+              <property name="topMargin">
+               <number>2</number>
+              </property>
+              <property name="rightMargin">
+               <number>2</number>
+              </property>
+              <property name="bottomMargin">
+               <number>2</number>
+              </property>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QFrame" name="cardMcpCfg">
+             <property name="frameShape">
+              <enum>QFrame::StyledPanel</enum>
+             </property>
+             <layout class="QVBoxLayout" name="mcpCfgLay">
+              <item>
+               <widget class="QLabel" name="lblMcpEndpoints">
+                <property name="text">
+                 <string>Streamable HTTP: http://127.0.0.1:8765/mcp  |  STDIO: main.py --stdio</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPlainTextEdit" name="txtMcpConfig">
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>105</height>
+                 </size>
+                </property>
+                <property name="readOnly">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnCopyMcpConfig">
+                <property name="text">
+                 <string>COPY ANTIGRAVITY MCP CONFIG JSON</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tableMcpTools"/>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+        <widget class="QFrame" name="eventDockFrame">
+         <property name="minimumSize">
+          <size>
+           <width>260</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>330</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="frameShape">
+          <enum>QFrame::StyledPanel</enum>
+         </property>
+         <layout class="QVBoxLayout" name="eventDockLay">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="lblEventStream">
+            <property name="text">
+             <string>LIVE HUD &amp; MCP STREAM</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPlainTextEdit" name="txtEventLog">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnClearLog">
+            <property name="text">
+             <string>CLEAR STREAM</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </widget>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,118 @@
+<svg viewBox="0 0 920 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP Servers Standard Neural Bus">
+  <defs>
+    <linearGradient id="mbBg" x1="0" y1="0" x2="920" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050608"/>
+      <stop offset="50%" stop-color="#080C12"/>
+      <stop offset="100%" stop-color="#05070B"/>
+    </linearGradient>
+    <pattern id="mbDots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.65" fill="#475569" fill-opacity="0.3"/>
+    </pattern>
+    <filter id="mbGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sans { font-family: 'Segoe UI', system-ui, sans-serif; }
+      @keyframes mbDash { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+      @keyframes mbPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+      .flow { stroke-dasharray: 6 6; animation: mbDash 1.4s linear infinite; }
+      .pulse { animation: mbPulse 2s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <rect width="920" height="340" rx="14" fill="url(#mbBg)" stroke="#1E2634" stroke-width="1.2"/>
+  <rect width="920" height="340" rx="14" fill="url(#mbDots)"/>
+
+  <!-- Header -->
+  <text x="460" y="34" text-anchor="middle" fill="#F8FAFC" font-size="18" font-weight="800" class="sans">
+    MCP <tspan fill="#10F5A0">Servers</tspan>
+  </text>
+  <text x="460" y="52" text-anchor="middle" fill="#67E8F9" font-size="10" class="mono">
+    Model Context Protocol • how AI agents plug into NEXUS-OS tools
+  </text>
+
+  <!-- Top Badges -->
+  <rect x="26" y="64" width="230" height="24" rx="12" fill="#0B1018" stroke="#2D3A4E"/>
+  <circle cx="42" cy="76" r="3" fill="#58A6FF" class="pulse"/>
+  <text x="148" y="79.5" text-anchor="middle" fill="#94A3B8" font-size="9" class="mono">tools/list  •  tools/call</text>
+
+  <rect x="752" y="56" width="142" height="36" rx="6" fill="#090D14" stroke="#223044"/>
+  <text id="mcpCallsNum" x="823" y="72" text-anchor="middle" fill="#10F5A0" font-size="12" font-weight="700" class="mono">ACTIVE</text>
+  <text x="823" y="85" text-anchor="middle" fill="#64748B" font-size="7.5" letter-spacing="1" class="mono">19 TOOLS REGISTERED</text>
+
+  <!-- Client Nodes -->
+  <g transform="translate(135, 102)">
+    <rect width="140" height="44" rx="8" fill="#0B111C" stroke="#58A6FF" stroke-opacity="0.7" stroke-width="1.2"/>
+    <circle cx="14" cy="12" r="2.2" fill="#F43F5E"/><circle cx="23" cy="12" r="2.2" fill="#FFB454"/><circle cx="32" cy="12" r="2.2" fill="#10F5A0"/>
+    <text x="70" y="31" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="700" class="mono">ANTIGRAVITY</text>
+  </g>
+  <g transform="translate(390, 102)">
+    <rect width="140" height="44" rx="8" fill="#0B111C" stroke="#58A6FF" stroke-opacity="0.7" stroke-width="1.2"/>
+    <circle cx="14" cy="12" r="2.2" fill="#F43F5E"/><circle cx="23" cy="12" r="2.2" fill="#FFB454"/><circle cx="32" cy="12" r="2.2" fill="#10F5A0"/>
+    <text x="70" y="31" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="700" class="mono">CLAUDE / IDE</text>
+  </g>
+  <g transform="translate(645, 102)">
+    <rect width="140" height="44" rx="8" fill="#0B111C" stroke="#58A6FF" stroke-opacity="0.7" stroke-width="1.2"/>
+    <circle cx="14" cy="12" r="2.2" fill="#F43F5E"/><circle cx="23" cy="12" r="2.2" fill="#FFB454"/><circle cx="32" cy="12" r="2.2" fill="#10F5A0"/>
+    <text x="70" y="31" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="700" class="mono">HTTP :8765</text>
+  </g>
+
+  <!-- Vertical Client -> Bus lines -->
+  <line x1="205" y1="146" x2="205" y2="196" stroke="#58A6FF" stroke-width="1.6" class="flow"/>
+  <line x1="460" y1="146" x2="460" y2="196" stroke="#58A6FF" stroke-width="1.6" class="flow"/>
+  <line x1="715" y1="146" x2="715" y2="196" stroke="#58A6FF" stroke-width="1.6" class="flow"/>
+
+  <!-- Horizontal Standard MCP Bus -->
+  <line x1="80" y1="196" x2="840" y2="196" stroke="#10F5A0" stroke-opacity="0.5" stroke-width="1.8" class="flow"/>
+  <rect x="650" y="183" width="172" height="24" rx="12" fill="#070B11" stroke="#334155"/>
+  <text x="736" y="198.5" text-anchor="middle" fill="#CBD5E1" font-size="9" class="mono">MCP • one standard</text>
+
+  <!-- Animated photon packets -->
+  <circle r="3" fill="#FFB454" filter="url(#mbGlow)">
+    <animateMotion dur="2s" repeatCount="indefinite" path="M 205 146 L 205 196 L 145 196 L 145 246"/>
+  </circle>
+  <circle r="3" fill="#67E8F9" filter="url(#mbGlow)">
+    <animateMotion dur="2.2s" begin="0.5s" repeatCount="indefinite" path="M 460 146 L 460 196 L 355 196 L 355 246"/>
+  </circle>
+  <circle r="3" fill="#10F5A0" filter="url(#mbGlow)">
+    <animateMotion dur="1.9s" begin="0.9s" repeatCount="indefinite" path="M 460 146 L 460 196 L 565 196 L 565 246"/>
+  </circle>
+  <circle r="3" fill="#A78BFA" filter="url(#mbGlow)">
+    <animateMotion dur="2.1s" begin="0.2s" repeatCount="indefinite" path="M 715 146 L 715 196 L 775 196 L 775 246"/>
+  </circle>
+
+  <!-- Bus -> Tool Server drops -->
+  <line x1="145" y1="196" x2="145" y2="246" stroke="#10F5A0" stroke-width="1.5" class="flow"/>
+  <line x1="355" y1="196" x2="355" y2="246" stroke="#10F5A0" stroke-width="1.5" class="flow"/>
+  <line x1="565" y1="196" x2="565" y2="246" stroke="#10F5A0" stroke-width="1.5" class="flow"/>
+  <line x1="775" y1="196" x2="775" y2="246" stroke="#10F5A0" stroke-width="1.5" class="flow"/>
+
+  <!-- 4 MCP Tool Nodes -->
+  <g transform="translate(80, 246)">
+    <rect width="130" height="44" rx="8" fill="#0B1319" stroke="#10F5A0" stroke-opacity="0.7" stroke-width="1.2"/>
+    <text x="65" y="20" text-anchor="middle" fill="#10F5A0" font-size="10" font-weight="700" class="mono">MCP</text>
+    <text x="65" y="35" text-anchor="middle" fill="#F59E0B" font-size="9" class="mono">AUDIO &amp; MEDIA</text>
+  </g>
+  <g transform="translate(290, 246)">
+    <rect width="130" height="44" rx="8" fill="#0B1319" stroke="#10F5A0" stroke-opacity="0.7" stroke-width="1.2"/>
+    <text x="65" y="20" text-anchor="middle" fill="#10F5A0" font-size="10" font-weight="700" class="mono">MCP</text>
+    <text x="65" y="35" text-anchor="middle" fill="#38BDF8" font-size="9" class="mono">OPTICS &amp; SNAP</text>
+  </g>
+  <g transform="translate(500, 246)">
+    <rect width="130" height="44" rx="8" fill="#0B1319" stroke="#10F5A0" stroke-opacity="0.7" stroke-width="1.2"/>
+    <text x="65" y="20" text-anchor="middle" fill="#10F5A0" font-size="10" font-weight="700" class="mono">MCP</text>
+    <text x="65" y="35" text-anchor="middle" fill="#A78BFA" font-size="9" class="mono">PROC &amp; WINDOW</text>
+  </g>
+  <g transform="translate(710, 246)">
+    <rect width="130" height="44" rx="8" fill="#0B1319" stroke="#10F5A0" stroke-opacity="0.7" stroke-width="1.2"/>
+    <text x="65" y="20" text-anchor="middle" fill="#10F5A0" font-size="10" font-weight="700" class="mono">MCP</text>
+    <text x="65" y="35" text-anchor="middle" fill="#F43F5E" font-size="9" class="mono">SHELL &amp; POWER</text>
+  </g>
+
+  <rect x="260" y="304" width="400" height="22" rx="11" fill="#0A0E16" stroke="#2D3A4E"/>
+  <text x="460" y="318.5" text-anchor="middle" fill="#E2E8F0" font-size="9.5" class="mono">
+    FastMCP puts one unified protocol on every Windows controller tool.
+  </text>
+</svg>

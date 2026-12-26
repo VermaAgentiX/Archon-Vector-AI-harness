@@ -1,0 +1,72 @@
+<svg viewBox="0 0 600 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tech Telemetry Core and Circuit Breaker">
+  <defs>
+    <linearGradient id="tcBg" x1="0" y1="0" x2="600" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050608"/>
+      <stop offset="100%" stop-color="#0A101A"/>
+    </linearGradient>
+    <linearGradient id="tcArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#58A6FF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#58A6FF" stop-opacity="0.02"/>
+    </linearGradient>
+    <filter id="tcGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      @keyframes tcSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes tcSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+      .spin1 { transform-origin: 300px 145px; animation: tcSpin 14s linear infinite; }
+      .spin2 { transform-origin: 300px 145px; animation: tcSpinRev 9s linear infinite; }
+    </style>
+  </defs>
+
+  <rect width="600" height="280" rx="12" fill="url(#tcBg)" stroke="#1E2634" stroke-width="1.2"/>
+  <text x="20" y="24" fill="#67E8F9" font-size="9.5" font-weight="700" letter-spacing="1.8" class="mono">TECH | CORE TELEMETRY</text>
+  <text x="580" y="24" text-anchor="end" fill="#FFB454" font-size="8.5" class="mono">CIRCUIT BREAKER: ARMED</text>
+  <line x1="18" y1="34" x2="582" y2="34" stroke="#18202D"/>
+
+  <!-- Left Performance Area Sparkline -->
+  <path d="M 22 140 L 42 122 L 62 128 L 82 96 L 102 108 L 122 86 L 142 98 L 162 82 L 162 150 L 22 150 Z" fill="url(#tcArea)"/>
+  <polyline points="22,140 42,122 62,128 82,96 102,108 122,86 142,98 162,82" stroke="#67E8F9" stroke-width="1.8" fill="none"/>
+  <line x1="22" y1="150" x2="170" y2="150" stroke="#334155"/>
+  <text x="22" y="170" fill="#94A3B8" font-size="8" class="mono">SYSTEM PERFORMANCE: OPTIMAL</text>
+  <text x="22" y="184" fill="#10F5A0" font-size="8" class="mono">FLOW: ACTIVE • LATENCY: 0.04ms</text>
+
+  <!-- Active Security Box -->
+  <rect x="22" y="202" width="148" height="54" rx="6" fill="#090E16" stroke="#223044"/>
+  <text x="34" y="220" fill="#67E8F9" font-size="8" font-weight="700" class="mono">ACTIVE SECURITY</text>
+  <text x="34" y="234" fill="#10F5A0" font-size="8" class="mono">● POWER GUARD: ON</text>
+  <text x="34" y="247" fill="#94A3B8" font-size="8" class="mono">● PID SHIELD: 0, 4</text>
+
+  <!-- Center Concentric Tech Ring -->
+  <circle cx="300" cy="145" r="78" fill="#070B12" stroke="#1E293B" stroke-width="1.4"/>
+  <circle class="spin1" cx="300" cy="145" r="68" stroke="#67E8F9" stroke-width="6" stroke-dasharray="64 26 22 26" stroke-opacity="0.78" fill="none"/>
+  <circle class="spin2" cx="300" cy="145" r="52" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="45 18 12 18" stroke-opacity="0.85" fill="none"/>
+  <circle cx="300" cy="145" r="36" fill="#0B111B" stroke="#10F5A0" stroke-opacity="0.55" stroke-width="1.4"/>
+  <text x="300" y="142" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="700" letter-spacing="1.5" class="mono">DATA</text>
+  <text x="300" y="156" text-anchor="middle" fill="#67E8F9" font-size="8" class="mono">CORE SYNC</text>
+
+  <!-- Connector arms -->
+  <polyline points="170,92 208,92 242,118" stroke="#38BDF8" stroke-width="1.2" fill="none"/>
+  <polyline points="358,118 392,92 430,92" stroke="#38BDF8" stroke-width="1.2" fill="none"/>
+  <polyline points="358,172 392,198 430,198" stroke="#FFB454" stroke-width="1.2" fill="none"/>
+
+  <!-- Right Analytics Bars & Circuit Breaker -->
+  <rect x="430" y="54" width="148" height="92" rx="6" fill="#090E16" stroke="#223044"/>
+  <text x="442" y="72" fill="#67E8F9" font-size="8.5" font-weight="700" class="mono">DATA ANALYTICS</text>
+  <rect x="442" y="84" width="124" height="8" rx="3" fill="#111827"/>
+  <rect x="442" y="84" width="96" height="8" rx="3" fill="#10F5A0"/>
+  <rect x="442" y="102" width="124" height="8" rx="3" fill="#111827"/>
+  <rect x="442" y="102" width="112" height="8" rx="3" fill="#38BDF8"/>
+  <rect x="442" y="120" width="124" height="8" rx="3" fill="#111827"/>
+  <rect x="442" y="120" width="80" height="8" rx="3" fill="#8B7CFF"/>
+
+  <!-- Right Bottom Amber Breaker Gauge -->
+  <rect x="430" y="162" width="148" height="94" rx="6" fill="#0D0B09" stroke="#4A3416"/>
+  <text x="504" y="180" text-anchor="middle" fill="#FFB454" font-size="8.5" font-weight="700" class="mono">CIRCUIT BREAKER</text>
+  <path d="M 464 226 A 40 40 0 0 1 544 226" stroke="#292218" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M 464 226 A 40 40 0 0 1 526 192" stroke="#FFB454" stroke-width="6" fill="none" stroke-linecap="round" filter="url(#tcGlow)"/>
+  <text x="504" y="232" text-anchor="middle" fill="#FDE68A" font-size="9" font-weight="700" class="mono">CLOSED • SAFE</text>
+  <text x="504" y="246" text-anchor="middle" fill="#94A3B8" font-size="7.5" class="mono">THERMAL GUARD NOMINAL</text>
+</svg>

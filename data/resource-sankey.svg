@@ -1,0 +1,69 @@
+<svg viewBox="0 0 600 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kernel Bus and Neural Resource Sankey Flow">
+  <defs>
+    <linearGradient id="rsBg" x1="0" y1="0" x2="600" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050608"/>
+      <stop offset="100%" stop-color="#090D14"/>
+    </linearGradient>
+    <filter id="rsGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      @keyframes rsFlow { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+      .wire { stroke-dasharray: 7 5; animation: rsFlow 1.8s linear infinite; }
+    </style>
+  </defs>
+
+  <rect width="600" height="280" rx="12" fill="url(#rsBg)" stroke="#1E2634" stroke-width="1.2"/>
+  <text x="20" y="24" fill="#F43F5E" font-size="9.5" font-weight="700" letter-spacing="1.8" class="mono">01 // KERNEL BUS &amp; RESOURCE FLOW</text>
+  <text x="580" y="24" text-anchor="end" fill="#10F5A0" font-size="8.5" class="mono">LIVE STREAM</text>
+  <line x1="18" y1="34" x2="582" y2="34" stroke="#18202D"/>
+
+  <!-- Left Source Cards -->
+  <rect x="20" y="54" width="110" height="58" rx="6" fill="#0B0F17" stroke="#263244"/>
+  <text x="32" y="75" fill="#10F5A0" font-size="9" font-weight="700" class="mono">CPU / KERNEL</text>
+  <text x="32" y="94" fill="#E2E8F0" font-size="11" font-weight="700" class="mono">SCHEDULER</text>
+
+  <rect x="20" y="126" width="110" height="58" rx="6" fill="#0B0F17" stroke="#263244"/>
+  <text x="32" y="147" fill="#38BDF8" font-size="9" font-weight="700" class="mono">MEMORY BUS</text>
+  <text x="32" y="166" fill="#E2E8F0" font-size="11" font-weight="700" class="mono">RAM / CACHE</text>
+
+  <rect x="20" y="198" width="110" height="58" rx="6" fill="#0B0F17" stroke="#263244"/>
+  <text x="32" y="219" fill="#8B7CFF" font-size="9" font-weight="700" class="mono">NET / I/O</text>
+  <text x="32" y="238" fill="#E2E8F0" font-size="11" font-weight="700" class="mono">WIN32 SOCK</text>
+
+  <!-- Sankey / Neural Wires -->
+  <path d="M 130 83 C 220 83, 240 140, 330 140" stroke="#10F5A0" stroke-opacity="0.35" stroke-width="8" fill="none"/>
+  <path d="M 130 83 C 220 83, 240 140, 330 140" stroke="#10F5A0" stroke-width="1.6" fill="none" class="wire"/>
+
+  <path d="M 130 155 C 220 155, 240 96, 330 96" stroke="#38BDF8" stroke-opacity="0.3" stroke-width="7" fill="none"/>
+  <path d="M 130 155 C 220 155, 240 96, 330 96" stroke="#38BDF8" stroke-width="1.6" fill="none" class="wire"/>
+
+  <path d="M 130 227 C 220 227, 240 206, 330 206" stroke="#8B7CFF" stroke-opacity="0.3" stroke-width="6" fill="none"/>
+  <path d="M 130 227 C 220 227, 240 206, 330 206" stroke="#8B7CFF" stroke-width="1.6" fill="none" class="wire"/>
+
+  <circle r="3" fill="#10F5A0" filter="url(#rsGlow)">
+    <animateMotion dur="2s" repeatCount="indefinite" path="M 130 83 C 220 83, 240 140, 330 140"/>
+  </circle>
+  <circle r="3" fill="#67E8F9" filter="url(#rsGlow)">
+    <animateMotion dur="2.3s" repeatCount="indefinite" path="M 130 155 C 220 155, 240 96, 330 96"/>
+  </circle>
+  <circle r="3" fill="#A78BFA" filter="url(#rsGlow)">
+    <animateMotion dur="1.8s" repeatCount="indefinite" path="M 130 227 C 220 227, 240 206, 330 206"/>
+  </circle>
+
+  <!-- Right Spike Train / Oscilloscope Panel (Image 1 style) -->
+  <rect x="330" y="54" width="248" height="202" rx="6" fill="#07090D" stroke="#2D3748"/>
+  <text x="344" y="74" fill="#F43F5E" font-size="9" font-weight="700" class="mono">NEURON // SPIKE TRAIN</text>
+  <rect x="530" y="62" width="36" height="14" rx="3" fill="#7F1D1D"/>
+  <text x="548" y="72" text-anchor="middle" fill="#FCA5A5" font-size="7.5" font-weight="700" class="mono">LIVE</text>
+
+  <polyline points="346,125 366,125 374,90 382,148 390,94 398,145 406,96 414,142 422,92 430,150 438,104 446,136 454,116 462,126 560,126"
+            stroke="#E2E8F0" stroke-width="1.5" fill="none"/>
+
+  <!-- Bottom waveform area (Limiter style) -->
+  <path d="M 346 226 L 372 192 L 398 214 L 424 184 L 450 220 L 476 188 L 502 216 L 528 196 L 558 226 Z"
+        fill="#F43F5E" fill-opacity="0.22" stroke="#F43F5E" stroke-width="1.3"/>
+  <text x="346" y="246" fill="#94A3B8" font-size="8" class="mono">RMS -13.4 dB  •  PEAK -0.8 dB  •  BUS SYNC</text>
+</svg>

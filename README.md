@@ -1,4 +1,4 @@
-# Archon-Vector-AI-harness (NEXUS-OS)
+# (Archon-Vector-AI)-harness-Computer-control Agentic MCP system v1.0 (NEXUS-OS)
 
 **A futuristic PySide6 desktop control harness with responsive animated Sci-Fi SVGs, Figma-to-Qt Designer UI (`form2.ui`), and an embedded FastMCP server for AI agent orchestration.**
 
@@ -120,7 +120,6 @@ python main.py
 - Opens **NEXUS-OS** (`form2.ui`) and starts the embedded FastMCP HTTP server at `http://127.0.0.1:8765/mcp`.
 - Health check: `http://127.0.0.1:8765/health`
 - Quick Command Bar (`Ctrl+K`): type `mute`, `screenshot`, `notepad`, `processes`, `topology`, `mcp`, `lock`, or a theme name.
-- To edit the UI visually, open `form2.ui` directly in **Qt Designer**.
 
 ### 3. Connect Antigravity / Claude / Cursor via MCP
 

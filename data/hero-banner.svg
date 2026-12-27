@@ -1,4 +1,4 @@
-<svg width="1000" height="400" viewBox="0 0 1000 400" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abhishek Verma — VermaAgentiX Neural Compute Console" xmlns:c2pa="http://c2pa.org/manifest">
+<svg width="1000" height="400" viewBox="0 0 1000 400" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neural Compute Console" xmlns:c2pa="http://c2pa.org/manifest">
   <defs>
     <linearGradient id="hBg" x1="0" y1="0" x2="1000" y2="400" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#050608" />
@@ -1014,14 +1014,14 @@
     <g transform="translate(0 38)">
       <!-- Left Typography Column (Matte Cinema Executive Style) -->
       <text x="54" y="72" fill="#10F5A0" font-size="9.5" font-weight="700" letter-spacing="2.4" class="mono">// ARCHON VERTEX</text>
-      <text x="52" y="128" fill="url(#hNameGrad)" font-size="50" font-weight="800" letter-spacing="0.8" class="sans">ABHISHEK</text>
-      <text x="52" y="176" fill="url(#hNameGrad)" font-size="50" font-weight="800" letter-spacing="0.8" class="sans">VERMA</text>
+      <text x="52" y="128" fill="url(#hNameGrad)" font-size="50" font-weight="800" letter-spacing="0.8" class="sans">ARCHON</text>
+      <text x="52" y="176" fill="url(#hNameGrad)" font-size="50" font-weight="800" letter-spacing="0.8" class="sans">VERTEX</text>
       <!-- Precision Tri-Accent Laser Rule -->
       <rect x="54" y="191" width="94" height="2.5" rx="1.2" fill="#10F5A0" filter="url(#isoGlow)" />
       <rect x="154" y="191" width="44" height="2.5" rx="1.2" fill="#58A6FF" />
       <rect x="204" y="191" width="22" height="2.5" rx="1.2" fill="#8B7CFF" />
-      <text x="54" y="218" fill="#CBD5E1" font-size="14" font-weight="500" letter-spacing="0.2" class="sans">AI Engineer <tspan fill="#475569">/</tspan> Full-Stack &amp; Desktop Systems </text>
-      <text x="54" y="238" fill="#64748B" font-size="10.5" letter-spacing="0.8" class="mono">B.Tech AI &amp; ML • Bhopal, India • Builder</text>
+      <text x="54" y="218" fill="#CBD5E1" font-size="14" font-weight="500" letter-spacing="0.2" class="sans">AI Harness <tspan fill="#475569">/</tspan> Agentic Desktop Control &amp; MCP </text>
+      <text x="54" y="238" fill="#64748B" font-size="10.5" letter-spacing="0.8" class="mono"> Nexux OS &amp; AI • Control, Design • Act</text>
       <!-- Minimal Spec Row -->
       <g transform="translate(54, 250)">
         <rect x="0" y="0" width="84" height="20" rx="4" fill="#0D1118" stroke="#263042" />

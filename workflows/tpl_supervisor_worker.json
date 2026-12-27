@@ -1,0 +1,180 @@
+{
+  "workflow_id": "tpl_supervisor_worker",
+  "name": "07 // Supervisor & Worker Agents",
+  "description": "Worker AI Agent -> Supervisor Review -> If/Else Quality Gate",
+  "version": 1,
+  "is_favorite": false,
+  "tags": [
+    "starter",
+    "supervisor"
+  ],
+  "nodes": [
+    {
+      "id": "in_1",
+      "type": "user_input",
+      "label": "Task Spec",
+      "category": "io",
+      "position": {
+        "x": 60.0,
+        "y": 180.0
+      },
+      "config": {
+        "text": "Audit system processes and recommend optimizations."
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "worker_1",
+      "type": "ai_agent",
+      "label": "Worker Agent",
+      "category": "agent",
+      "position": {
+        "x": 340.0,
+        "y": 180.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "mcp_servers": [
+          "workspace-tools"
+        ]
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "sup_1",
+      "type": "supervisor_agent",
+      "label": "Supervisor Agent",
+      "category": "agent",
+      "position": {
+        "x": 630.0,
+        "y": 180.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "gate_1",
+      "type": "if_else",
+      "label": "Quality Gate",
+      "category": "logic",
+      "position": {
+        "x": 910.0,
+        "y": 180.0
+      },
+      "config": {
+        "operator": "non_empty",
+        "value": ""
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "out_pass",
+      "type": "text_output",
+      "label": "Approved Output",
+      "category": "io",
+      "position": {
+        "x": 1190.0,
+        "y": 100.0
+      },
+      "config": {},
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "out_fail",
+      "type": "notification",
+      "label": "Escalation Alert",
+      "category": "io",
+      "position": {
+        "x": 1190.0,
+        "y": 270.0
+      },
+      "config": {
+        "title": "Supervisor Rejected",
+        "level": "WARNING"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "in_1",
+      "target": "worker_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e2",
+      "source": "worker_1",
+      "target": "sup_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e3",
+      "source": "sup_1",
+      "target": "gate_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e4",
+      "source": "gate_1",
+      "target": "out_pass",
+      "sourceHandle": "true",
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e5",
+      "source": "gate_1",
+      "target": "out_fail",
+      "sourceHandle": "false",
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    }
+  ],
+  "metadata": {}
+}

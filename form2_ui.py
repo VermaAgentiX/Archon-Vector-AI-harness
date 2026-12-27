@@ -1156,6 +1156,7 @@ class Ui_NexusWindow(object):
         self.shellInputRow.setObjectName(u"shellInputRow")
         self.editShellCmd = QLineEdit(self.cardShell)
         self.editShellCmd.setObjectName(u"editShellCmd")
+       
 
         self.shellInputRow.addWidget(self.editShellCmd)
 

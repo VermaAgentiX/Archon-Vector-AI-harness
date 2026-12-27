@@ -1,0 +1,149 @@
+{
+  "workflow_id": "tpl_human_in_loop",
+  "name": "08 // Human-in-the-Loop Approval Gate",
+  "description": "Prepares payload in Python -> Pauses for Human Approval -> Routes Approved / Rejected",
+  "version": 1,
+  "is_favorite": false,
+  "tags": [
+    "starter",
+    "hitl",
+    "safety"
+  ],
+  "nodes": [
+    {
+      "id": "in_1",
+      "type": "user_input",
+      "label": "Action Proposal",
+      "category": "io",
+      "position": {
+        "x": 80.0,
+        "y": 180.0
+      },
+      "config": {
+        "text": "Write diagnostic audit file to workspace."
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "py_1",
+      "type": "python_function",
+      "label": "Prepare Payload",
+      "category": "python",
+      "position": {
+        "x": 350.0,
+        "y": 180.0
+      },
+      "config": {
+        "code": "def run(inputs):\n    return {'proposal': inputs, 'risk': 'LOW', 'requires_approval': True}"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "hitl_1",
+      "type": "human_approval",
+      "label": "Operator Approval",
+      "category": "logic",
+      "position": {
+        "x": 640.0,
+        "y": 180.0
+      },
+      "config": {
+        "prompt": "Approve writing diagnostic file?"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "fw_1",
+      "type": "file_writer",
+      "label": "Write Audit Log",
+      "category": "python",
+      "position": {
+        "x": 940.0,
+        "y": 100.0
+      },
+      "config": {
+        "filename": "audit_approved.json"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "rej_1",
+      "type": "notification",
+      "label": "Aborted Notice",
+      "category": "io",
+      "position": {
+        "x": 940.0,
+        "y": 270.0
+      },
+      "config": {
+        "title": "Action Rejected",
+        "level": "WARNING"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "in_1",
+      "target": "py_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e2",
+      "source": "py_1",
+      "target": "hitl_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e3",
+      "source": "hitl_1",
+      "target": "fw_1",
+      "sourceHandle": "approved",
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e4",
+      "source": "hitl_1",
+      "target": "rej_1",
+      "sourceHandle": "rejected",
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    }
+  ],
+  "metadata": {}
+}

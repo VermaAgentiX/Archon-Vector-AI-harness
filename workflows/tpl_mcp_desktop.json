@@ -1,0 +1,183 @@
+{
+  "workflow_id": "tpl_mcp_desktop",
+  "name": "02 // MCP Desktop & Telemetry Assistant",
+  "description": "Fetches live host telemetry via FastMCP workspace-tools, processes in Python, and outputs structured report (runs with zero API keys!).",
+  "version": 2,
+  "is_favorite": false,
+  "tags": [],
+  "nodes": [
+    {
+      "id": "in_1",
+      "type": "user_input",
+      "label": "Telemetry Trigger",
+      "category": "io",
+      "position": {
+        "x": 60.0,
+        "y": 180.0
+      },
+      "config": {
+        "text": "collect"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "mcp_1",
+      "type": "mcp_tool",
+      "label": "FastMCP Host Telemetry",
+      "category": "mcp",
+      "position": {
+        "x": 340.0,
+        "y": 100.0
+      },
+      "config": {
+        "server_id": "workspace-tools",
+        "tool_name": "get_host_telemetry",
+        "arguments": {}
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "mcp_2",
+      "type": "mcp_tool",
+      "label": "FastMCP Workspace Scan",
+      "category": "mcp",
+      "position": {
+        "x": 340.0,
+        "y": 280.0
+      },
+      "config": {
+        "server_id": "workspace-tools",
+        "tool_name": "list_workspace_files",
+        "arguments": {
+          "limit": 12
+        }
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "merge_1",
+      "type": "merge",
+      "label": "Merge Telemetry",
+      "category": "logic",
+      "position": {
+        "x": 650.0,
+        "y": 190.0
+      },
+      "config": {},
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "py_1",
+      "type": "python_function",
+      "label": "Diagnostics Analyzer",
+      "category": "python",
+      "position": {
+        "x": 920.0,
+        "y": 190.0
+      },
+      "config": {
+        "code": "def run(inputs):\n    tel = inputs.get('mcp_1', {})\n    files = inputs.get('mcp_2', {}).get('items', [])\n    return {\n        'status': 'NOMINAL' if tel.get('cpu_percent', 0) < 85 else 'HIGH_LOAD',\n        'cpu_percent': tel.get('cpu_percent'),\n        'ram_percent': tel.get('ram_percent'),\n        'workspace_entries': len(files),\n    }"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "out_1",
+      "type": "json_output",
+      "label": "Diagnostics Output",
+      "category": "io",
+      "position": {
+        "x": 1200.0,
+        "y": 190.0
+      },
+      "config": {},
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "in_1",
+      "target": "mcp_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e2",
+      "source": "in_1",
+      "target": "mcp_2",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e3",
+      "source": "mcp_1",
+      "target": "merge_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e4",
+      "source": "mcp_2",
+      "target": "merge_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e5",
+      "source": "merge_1",
+      "target": "py_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e6",
+      "source": "py_1",
+      "target": "out_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    }
+  ],
+  "metadata": {}
+}

@@ -5,13 +5,17 @@ from __future__ import annotations
 import datetime
 import html
 import json
+import os
 import re
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QFile, QIODevice, QObject, Qt, QTimer, Signal, Slot
-from PySide6.QtGui import QColor, QKeySequence, QPixmap, QShortcut
+import httpx
+from PySide6.QtCore import QByteArray, QFile, QIODevice, QObject, QSize, Qt, QTimer, QUrl, Signal, Slot
+from PySide6.QtGui import QColor, QIcon, QKeySequence, QPainter, QPixmap, QShortcut
+from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
@@ -37,10 +41,12 @@ from PySide6.QtWidgets import (
 )
 
 try:
+    from PySide6.QtWebEngineCore import QWebEngineSettings
     from PySide6.QtWebEngineWidgets import QWebEngineView
 
     HAS_WEBENGINE = True
 except Exception:
+    QWebEngineSettings = None  # type: ignore[assignment,misc]
     QWebEngineView = None  # type: ignore[assignment,misc]
     HAS_WEBENGINE = False
 
@@ -216,22 +222,40 @@ def build_stylesheet(t: ThemeSpec) -> str:
         color: {t.bg_root};
     }}
     QPushButton#btnNavCommand, QPushButton#btnNavTopology,
-    QPushButton#btnNavProcesses, QPushButton#btnNavTerminal, QPushButton#btnNavMcp {{
+    QPushButton#btnNavProcesses, QPushButton#btnNavTerminal, QPushButton#btnNavMcp, QPushButton#btnNavAgentFlow {{
         text-align: left;
-        padding: 9px 12px;
-        border-radius: 8px;
+        padding: 7px 10px;
+        border-radius: 7px;
         border: 1px solid transparent;
         background-color: transparent;
         color: {t.text_muted};
+        font-size: 11px;
+    }}
+    QPushButton#btnStudioFullscreen, QPushButton#btnToggleSidebar {{
+        background-color: {t.bg_card};
+        color: {t.accent};
+        border: 1px solid {t.border};
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-weight: bold;
+    }}
+    QPushButton#btnStudioFullscreen:hover, QPushButton#btnToggleSidebar:hover {{
+        border: 1px solid {t.emerald};
+        color: {t.emerald};
+    }}
+    QPushButton#btnStudioFullscreen:checked {{
+        background-color: {t.emerald};
+        color: {t.bg_root};
+        border: 1px solid {t.emerald};
     }}
     QPushButton#btnNavCommand:hover, QPushButton#btnNavTopology:hover,
-    QPushButton#btnNavProcesses:hover, QPushButton#btnNavTerminal:hover, QPushButton#btnNavMcp:hover {{
+    QPushButton#btnNavProcesses:hover, QPushButton#btnNavTerminal:hover, QPushButton#btnNavMcp:hover, QPushButton#btnNavAgentFlow:hover {{
         background-color: {t.bg_card};
         color: {t.text_primary};
         border: 1px solid {t.border};
     }}
     QPushButton#btnNavCommand:checked, QPushButton#btnNavTopology:checked,
-    QPushButton#btnNavProcesses:checked, QPushButton#btnNavTerminal:checked, QPushButton#btnNavMcp:checked {{
+    QPushButton#btnNavProcesses:checked, QPushButton#btnNavTerminal:checked, QPushButton#btnNavMcp:checked, QPushButton#btnNavAgentFlow:checked {{
         background-color: {t.bg_card};
         color: {t.emerald};
         border: 1px solid {t.emerald};
@@ -410,6 +434,8 @@ class DashboardBridge(QObject):
     screenshot_captured = Signal(str)
     command_executed = Signal(str, str)
     mcp_call_recorded = Signal(str, int)
+    mcp_activity_updated = Signal(str, str, str, float)
+    studio_ready = Signal()
     processes_refresh_requested = Signal()
 
     def __init__(self) -> None:
@@ -450,6 +476,7 @@ class Window1(QMainWindow):
         bridge: DashboardBridge,
         base_dir: Path,
         mcp_server: Any | None = None,
+        agentflow_server: Any | None = None,
     ) -> None:
         super().__init__()
         self.controller = controller
@@ -457,13 +484,25 @@ class Window1(QMainWindow):
         self.base_dir = base_dir
         self.data_dir = base_dir / "data"
         self.mcp_server = mcp_server
+        self.agentflow_server = agentflow_server
+        self.agentflow_url = f"http://127.0.0.1:{int(os.getenv('AGENTFLOW_PORT', '8000'))}"
         self.theme: ThemeSpec = THEMES["obsidian_neural"]
         self._syncing = False
         self._last_tool = "STANDBY"
+        self._sidebar_collapsed = False
+        self._studio_fullscreen = False
+        self._pre_fs_dock_visible = False
+
+        if self.mcp_server is not None:
+            self.mcp_server.start()
+        if self.agentflow_server is not None:
+            self.agentflow_server.start()
 
         self._initial_theme_applied = False
         self._load_ui_form()
         self._mount_responsive_svgs()
+        self._mount_agentflow_studio_tab()
+        self._setup_compact_sidebar()
         self._wire_ui_events()
         self._connect_bridge_signals()
         self._apply_theme("obsidian_neural")
@@ -473,9 +512,6 @@ class Window1(QMainWindow):
         self._refresh_processes()
         self._refresh_windows()
         self._populate_mcp_panel()
-
-        if self.mcp_server is not None:
-            self.mcp_server.start()
 
         self._telemetry_timer = QTimer(self)
         self._telemetry_timer.timeout.connect(self._refresh_telemetry)
@@ -506,11 +542,20 @@ class Window1(QMainWindow):
 
         # Bind all named widgets from form2.ui / form1.ui
         self.mainStack: QStackedWidget = self.findChild(QStackedWidget, "mainStack")
+        self.sidebarFrame: QFrame = self.findChild(QFrame, "sidebarFrame")
+        self.topBarFrame: QFrame = self.findChild(QFrame, "topBarFrame")
         self.alertFrame: QFrame = self.findChild(QFrame, "alertFrame")
         self.alertFrame.setVisible(False)
         self.lblAlertText: QLabel = self.findChild(QLabel, "lblAlertText")
         self.btnAckAlert: QPushButton = self.findChild(QPushButton, "btnAckAlert")
         self.eventDockFrame: QFrame = self.findChild(QFrame, "eventDockFrame")
+        if self.eventDockFrame is not None:
+            self.eventDockFrame.setMaximumWidth(270)
+
+        self.lblBrandTitle: QLabel = self.findChild(QLabel, "lblBrandTitle")
+        self.lblBrandSub: QLabel = self.findChild(QLabel, "lblBrandSub")
+        self.lblNavWorkspace: QLabel = self.findChild(QLabel, "lblNavWorkspace")
+        self.lblSideTelemetry: QLabel = self.findChild(QLabel, "lblSideTelemetry")
 
         self.lblHostMeta: QLabel = self.findChild(QLabel, "lblHostMeta")
         self.editQuickCmd: QLineEdit = self.findChild(QLineEdit, "editQuickCmd")
@@ -652,6 +697,286 @@ class Window1(QMainWindow):
             self.svg_views.append(view)
         self.hero_svg, self.agent_svg, self.telemetry_svg, self.sankey_svg, self.mcp_bus_svg = self.svg_views
 
+    def _mount_agentflow_studio_tab(self) -> None:
+        """Embed AgentFlow Studio directly inside NEXUS-OS sidebar & mainStack."""
+        from PySide6.QtWidgets import QHBoxLayout
+
+        self.btnNavAgentFlow = QPushButton("05  AgentFlow Studio", self)
+        self.btnNavAgentFlow.setObjectName("btnNavAgentFlow")
+        self.btnNavAgentFlow.setCheckable(True)
+
+        # Insert right after btnNavMcp inside sidebarLayout
+        side_lay = self.findChild(QVBoxLayout, "sidebarLayout")
+        if side_lay is not None:
+            mcp_pos = side_lay.indexOf(self.btnNavMcp)
+            if mcp_pos >= 0:
+                side_lay.insertWidget(mcp_pos + 1, self.btnNavAgentFlow)
+            else:
+                side_lay.addWidget(self.btnNavAgentFlow)
+
+        studio_idx = self.mainStack.count()
+        self.nav_buttons.append(self.btnNavAgentFlow)
+        self.nav_group.addButton(self.btnNavAgentFlow, studio_idx)
+        self.TAB_INDEX["agentflow"] = studio_idx
+        self.TAB_ALIASES.update({"agentflow": studio_idx, "studio": studio_idx, "archon": studio_idx})
+
+        # Ensure embedded QSS styles btnNavAgentFlow & compact sidebar/fullscreen buttons cleanly
+        if getattr(self, "_embedded_qss", ""):
+            self._embedded_qss += (
+                "\nQPushButton#btnNavAgentFlow { text-align: left; padding: 7px 10px; border-radius: 7px;"
+                " border: 1px solid transparent; background-color: transparent; color: #7A899E; font-size: 11px; }"
+                "\nQPushButton#btnNavAgentFlow:hover { background-color: #0C111A; color: #F1F5F9; border: 1px solid #1B2433; }"
+                "\nQPushButton#btnNavAgentFlow:checked { background-color: #0C111A; color: #10F5A0; border: 1px solid #10F5A0; }"
+                "\nQPushButton#btnNavCommand, QPushButton#btnNavTopology, QPushButton#btnNavProcesses, QPushButton#btnNavMcp {"
+                " padding: 7px 10px; font-size: 11px; border-radius: 7px; }"
+                "\nQLabel#lblBrandTitle { font-size: 14px; }"
+                "\nQPushButton#btnStudioFullscreen, QPushButton#btnToggleSidebar {"
+                " background-color: #0C111A; color: #58A6FF; border: 1px solid #1B2433; border-radius: 6px; padding: 2px 8px; font-weight: bold; }"
+                "\nQPushButton#btnStudioFullscreen:hover, QPushButton#btnToggleSidebar:hover { border: 1px solid #10F5A0; color: #10F5A0; }"
+                "\nQPushButton#btnStudioFullscreen:checked { background-color: #10F5A0; color: #050608; border: 1px solid #10F5A0; }"
+            )
+
+        page = QWidget(self.mainStack)
+        page.setObjectName("pageAgentFlow")
+        vbox = QVBoxLayout(page)
+        vbox.setContentsMargins(0, 0, 0, 0)
+        vbox.setSpacing(4)
+
+        # Slim ARCHON live status, reload & fullscreen bar inside NEXUS-OS
+        bar = QFrame(page)
+        bar.setObjectName("cardMcpCfg")
+        bar.setFixedHeight(36)
+        hbox = QHBoxLayout(bar)
+        hbox.setContentsMargins(10, 4, 10, 4)
+        hbox.setSpacing(8)
+        self.lblArchonHeader = QLabel("ARCHON // AGENTFLOW STUDIO", bar)
+        self.lblArchonHeader.setStyleSheet("color: #10F5A0; font-weight: bold; font-size: 11px; background: transparent;")
+        self.lblArchonLive = QLabel("MCP LIVE WATCH: STANDBY", bar)
+        self.lblArchonLive.setStyleSheet("color: #58A6FF; font-size: 10.5px; background: transparent;")
+        self.btnReloadStudio = QPushButton("RELOAD", bar)
+        self.btnReloadStudio.setFixedHeight(24)
+        self.btnReloadStudio.setToolTip("Reload embedded AgentFlow Studio")
+        self.btnStudioFullscreen = QPushButton("⛶ FULLSCREEN", bar)
+        self.btnStudioFullscreen.setObjectName("btnStudioFullscreen")
+        self.btnStudioFullscreen.setCheckable(True)
+        self.btnStudioFullscreen.setFixedHeight(24)
+        self.btnStudioFullscreen.setToolTip("Toggle AgentFlow Studio Fullscreen inside NEXUS-OS (F11 / Esc)")
+        self.btnStudioFullscreen.clicked.connect(self._toggle_studio_fullscreen)
+        hbox.addWidget(self.lblArchonHeader)
+        hbox.addStretch(1)
+        hbox.addWidget(self.lblArchonLive)
+        hbox.addWidget(self.btnReloadStudio)
+        hbox.addWidget(self.btnStudioFullscreen)
+        vbox.addWidget(bar)
+
+        self._studio_web = None
+        self._studio_loaded = False
+        if HAS_WEBENGINE and QWebEngineView is not None:
+            web = QWebEngineView(page)
+            if QWebEngineSettings is not None:
+                web.settings().setAttribute(QWebEngineSettings.WebAttribute.FullScreenSupportEnabled, True)
+            web.page().setBackgroundColor(QColor("#07090D"))
+            web.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+            vbox.addWidget(web, 1)
+            self._studio_web = web
+            self._studio_bar = bar
+
+            def _on_web_fullscreen(req: Any) -> None:
+                req.accept()
+                self._toggle_studio_fullscreen(req.toggleOn(), hide_studio_bar=req.toggleOn())
+
+            def _on_title_changed(title: str) -> None:
+                is_max = "[MAXIMIZED]" in (title or "")
+                self._toggle_studio_fullscreen(is_max, hide_studio_bar=is_max)
+
+            web.page().fullScreenRequested.connect(_on_web_fullscreen)
+            web.titleChanged.connect(_on_title_changed)
+
+            def _on_studio_loaded(ok: bool) -> None:
+                if ok:
+                    self._studio_loaded = True
+                else:
+                    QTimer.singleShot(800, self._ensure_studio_loaded)
+
+            web.loadFinished.connect(_on_studio_loaded)
+            self.btnReloadStudio.clicked.connect(lambda: (setattr(self, "_studio_loaded", False), web.load(QUrl(self.agentflow_url))))
+        else:
+            fallback = QLabel(
+                f"QtWebEngine unavailable. Open AgentFlow Studio at {self.agentflow_url}",
+                page,
+            )
+            fallback.setAlignment(Qt.AlignCenter)
+            vbox.addWidget(fallback, 1)
+
+        self.mainStack.addWidget(page)
+        self.editQuickCmd.setPlaceholderText("Quick cmd: mute | screenshot | archon <task> | studio (Ctrl+K)")
+
+    def _make_nav_icon(self, svg_inner: str, normal_color: str, active_color: str, size: int = 18) -> QIcon:
+        icon = QIcon()
+        for mode_state, col in ((QIcon.Off, normal_color), (QIcon.On, active_color)):
+            svg = (
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+                f'fill="none" stroke="{col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+                f'{svg_inner}</svg>'
+            )
+            renderer = QSvgRenderer(QByteArray(svg.encode("utf-8")))
+            pix = QPixmap(size * 2, size * 2)
+            pix.fill(Qt.transparent)
+            painter = QPainter(pix)
+            renderer.render(painter)
+            painter.end()
+            pix.setDevicePixelRatio(2.0)
+            icon.addPixmap(pix, QIcon.Normal, mode_state)
+        return icon
+
+    def _apply_nav_icons(self) -> None:
+        if not hasattr(self, "_nav_icon_svgs"):
+            return
+        for btn, svg_inner in self._nav_icon_svgs.items():
+            if btn is not None:
+                btn.setIcon(self._make_nav_icon(svg_inner, self.theme.text_muted, self.theme.emerald, 17))
+                btn.setIconSize(QSize(17, 17))
+
+    def _setup_compact_sidebar(self) -> None:
+        """Reduce left sidebar footprint and add a smooth collapse/expand toggle with vector icons."""
+        from PySide6.QtWidgets import QHBoxLayout
+
+        self._nav_icon_svgs = {
+            self.btnNavCommand: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+            self.btnNavTopology: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M10.5 7.2 6.5 16.8M13.5 7.2l4 9.6M7.5 19h9"/>',
+            self.btnNavProcesses: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+            self.btnNavMcp: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+            self.btnNavAgentFlow: '<rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="4" width="6" height="6" rx="1.5"/><rect x="9" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h6M6 10v2a2 2 0 0 0 2 2h1M18 10v2a2 2 0 0 1-2 2h-1"/>',
+        }
+        self._nav_full_labels = {
+            self.btnNavCommand: (" Command Deck", "", "01 Command Deck"),
+            self.btnNavTopology: (" Agent Topology", "", "02 Agent Topology"),
+            self.btnNavProcesses: (" Process Matrix", "", "03 Process Matrix"),
+            self.btnNavMcp: (" MCP & Terminal", "", "04 MCP & Terminal"),
+            self.btnNavAgentFlow: (" AgentFlow Studio", "", "05 AgentFlow Studio"),
+        }
+        self._apply_nav_icons()
+        for btn, (full_txt, _short_txt, tip) in self._nav_full_labels.items():
+            if btn is not None:
+                btn.setText(full_txt)
+                btn.setToolTip(tip)
+
+        self.btnToggleSidebar = QPushButton("«", self)
+        self.btnToggleSidebar.setObjectName("btnToggleSidebar")
+        self.btnToggleSidebar.setFixedSize(26, 24)
+        self.btnToggleSidebar.setToolTip("Collapse / Expand Sidebar (Ctrl+B)")
+        self.btnToggleSidebar.clicked.connect(self._toggle_sidebar)
+
+        self.sidebarLayout: QVBoxLayout | None = self.findChild(QVBoxLayout, "sidebarLayout")
+        if self.sidebarLayout is not None and self.lblBrandTitle is not None:
+            self.sidebarLayout.setContentsMargins(10, 12, 10, 10)
+            self.sidebarLayout.setSpacing(5)
+            head_row = QHBoxLayout()
+            head_row.setContentsMargins(0, 0, 0, 0)
+            head_row.setSpacing(4)
+            self.sidebarLayout.removeWidget(self.lblBrandTitle)
+            head_row.addWidget(self.lblBrandTitle)
+            head_row.addStretch(1)
+            head_row.addWidget(self.btnToggleSidebar)
+            self.sidebarLayout.insertLayout(0, head_row)
+
+        if self.sidebarFrame is not None:
+            self.sidebarFrame.setMinimumWidth(174)
+            self.sidebarFrame.setMaximumWidth(174)
+
+    def _toggle_sidebar(self) -> None:
+        self._sidebar_collapsed = not self._sidebar_collapsed
+        c = self._sidebar_collapsed
+        if self.sidebarFrame is not None:
+            w = 54 if c else 174
+            self.sidebarFrame.setMinimumWidth(w)
+            self.sidebarFrame.setMaximumWidth(w)
+        if self.sidebarLayout is not None:
+            if c:
+                self.sidebarLayout.setContentsMargins(6, 10, 6, 8)
+                self.sidebarLayout.setSpacing(6)
+            else:
+                self.sidebarLayout.setContentsMargins(10, 12, 10, 10)
+                self.sidebarLayout.setSpacing(5)
+
+        for w_item in (
+            self.lblBrandTitle,
+            self.lblBrandSub,
+            self.lblNavWorkspace,
+            self.lblSideTelemetry,
+            self.barSideCpu,
+            self.barSideRam,
+            self.barSideDisk,
+            self.lblSideDisk,
+        ):
+            if w_item is not None:
+                w_item.setVisible(not c)
+
+        for btn, (full_txt, _short_txt, _tip) in self._nav_full_labels.items():
+            if btn is not None:
+                btn.setText("" if c else full_txt)
+                btn.setIconSize(QSize(19, 19) if c else QSize(16, 16))
+                if c:
+                    btn.setStyleSheet("text-align: center; padding: 8px 0px;")
+                else:
+                    btn.setStyleSheet("")
+
+        self.btnToggleSidebar.setText("»" if c else "«")
+        self._update_mcp_badge()
+
+    def _toggle_studio_fullscreen(self, checked: bool | None = None, hide_studio_bar: bool = False) -> None:
+        target = (not self._studio_fullscreen) if checked is None else bool(checked)
+        if target == self._studio_fullscreen:
+            return
+        self._studio_fullscreen = target
+        if target:
+            self._switch_tab("agentflow")
+            self._pre_fs_dock_visible = self.eventDockFrame.isVisible() if self.eventDockFrame else False
+            if self.sidebarFrame is not None:
+                self.sidebarFrame.setVisible(False)
+            if self.topBarFrame is not None:
+                self.topBarFrame.setVisible(False)
+            if self.alertFrame is not None:
+                self.alertFrame.setVisible(False)
+            if self.eventDockFrame is not None:
+                self.eventDockFrame.setVisible(False)
+            if hasattr(self, "_studio_bar") and hide_studio_bar:
+                self._studio_bar.setVisible(False)
+            self.btnStudioFullscreen.setChecked(True)
+            self.btnStudioFullscreen.setText("🗗 NORMAL")
+        else:
+            if self.sidebarFrame is not None:
+                self.sidebarFrame.setVisible(True)
+            if self.topBarFrame is not None:
+                self.topBarFrame.setVisible(True)
+            if self.eventDockFrame is not None:
+                self.eventDockFrame.setVisible(self._pre_fs_dock_visible)
+            if hasattr(self, "_studio_bar"):
+                self._studio_bar.setVisible(True)
+            if self._studio_web is not None:
+                self._studio_web.page().runJavaScript("if (document.fullscreenElement) document.exitFullscreen();")
+            self.btnStudioFullscreen.setChecked(False)
+            self.btnStudioFullscreen.setText("⛶ FULLSCREEN")
+        if self._studio_web is not None:
+            QTimer.singleShot(80, self._studio_web.update)
+
+    def _ensure_studio_loaded(self) -> None:
+        if self._studio_web is None or self._studio_loaded:
+            return
+        if not self._studio_web.isVisible() or self._studio_web.width() < 200:
+            return
+
+        def _check() -> None:
+            try:
+                r = httpx.get(f"{self.agentflow_url}/health", timeout=0.8)
+                if r.status_code == 200:
+                    self.bridge.studio_ready.emit()
+            except Exception:
+                pass
+
+        threading.Thread(target=_check, daemon=True).start()
+        QTimer.singleShot(900, self._ensure_studio_loaded)
+
     def _wire_ui_events(self) -> None:
         self.nav_group.idClicked.connect(self._on_nav_clicked)
         self.btnAckAlert.clicked.connect(lambda: self.alertFrame.setVisible(False))
@@ -662,6 +987,11 @@ class Window1(QMainWindow):
         self.comboTheme.currentIndexChanged.connect(self._on_theme_combo)
         self.editQuickCmd.returnPressed.connect(self._run_quick_command)
         QShortcut(QKeySequence("Ctrl+K"), self).activated.connect(self.editQuickCmd.setFocus)
+        QShortcut(QKeySequence("Ctrl+B"), self).activated.connect(self._toggle_sidebar)
+        QShortcut(QKeySequence("F11"), self).activated.connect(lambda: self._toggle_studio_fullscreen())
+        QShortcut(QKeySequence("Escape"), self).activated.connect(
+            lambda: self._toggle_studio_fullscreen(False) if self._studio_fullscreen else None
+        )
 
         self.volSlider.valueChanged.connect(self._on_volume_slider)
         self.btnMute.clicked.connect(self._on_mute_clicked)
@@ -735,6 +1065,8 @@ class Window1(QMainWindow):
         self.bridge.screenshot_captured.connect(self._show_screenshot)
         self.bridge.command_executed.connect(self._show_command_output)
         self.bridge.mcp_call_recorded.connect(self._on_mcp_call)
+        self.bridge.mcp_activity_updated.connect(self._on_mcp_activity)
+        self.bridge.studio_ready.connect(lambda: self._studio_web and self._studio_web.load(QUrl(self.agentflow_url)))
         self.bridge.processes_refresh_requested.connect(self._refresh_processes)
 
     def _populate_mcp_panel(self) -> None:
@@ -773,6 +1105,10 @@ class Window1(QMainWindow):
             "write_clipboard",
             "execute_powershell",
             "system_power_action",
+            "open_agentflow_studio",
+            "list_agentflow_workflows",
+            "run_agentflow_workflow",
+            "ask_archon",
             "launch_dashboard_gui",
         ]
         self.tableMcpTools.setRowCount(len(names))
@@ -785,6 +1121,8 @@ class Window1(QMainWindow):
         for name, tab_i in self.TAB_INDEX.items():
             if tab_i == idx:
                 self.bridge.current_tab = name
+                if name == "agentflow":
+                    QTimer.singleShot(120, self._ensure_studio_loaded)
                 break
 
     @Slot(str)
@@ -805,6 +1143,7 @@ class Window1(QMainWindow):
         if self._initial_theme_applied:
             for view in self.svg_views:
                 view.reload_svg(self.theme.bg_root)
+        self._apply_nav_icons()
         self._update_mcp_badge()
 
     def _on_theme_combo(self, idx: int) -> None:
@@ -820,11 +1159,28 @@ class Window1(QMainWindow):
             self.mainStack.setCurrentIndex(idx)
             self.nav_buttons[idx].setChecked(True)
             self.bridge.current_tab = tab_name
+            if idx == self.TAB_INDEX.get("agentflow"):
+                QTimer.singleShot(120, self._ensure_studio_loaded)
 
     def _run_quick_command(self) -> None:
-        raw = self.editQuickCmd.text().strip().lower()
+        raw_orig = self.editQuickCmd.text().strip()
+        raw = raw_orig.lower()
         self.editQuickCmd.clear()
         if not raw:
+            return
+        if raw.startswith("archon ") or raw.startswith("ask "):
+            prompt = raw_orig.split(" ", 1)[1].strip()
+            self._switch_tab("agentflow")
+            self._show_alert("ARCHON DISPATCH", f"Executing directive: {prompt}")
+            def _send_ask() -> None:
+                try:
+                    httpx.post(f"{self.agentflow_url}/api/archon/ask", json={"prompt": prompt}, timeout=8.0)
+                except Exception as exc:
+                    self.bridge.log_event.emit("ERROR", f"ARCHON ask failed: {exc}")
+            threading.Thread(target=_send_ask, daemon=True).start()
+            return
+        if raw in ("fullscreen", "fs"):
+            self._toggle_studio_fullscreen()
             return
         if raw in ("mute", "unmute"):
             self._on_mute_clicked(raw == "mute")
@@ -839,14 +1195,42 @@ class Window1(QMainWindow):
         else:
             self._launch(raw)
 
+    @Slot(str, str, str, float)
+    def _on_mcp_activity(self, stage: str, tool_name: str, summary: str, duration_ms: float) -> None:
+        """Real-time HUD feedback whenever any MCP client invokes a tool on NEXUS-OS."""
+        if stage == "started":
+            txt = f"MCP EXECUTING: {tool_name} {summary[:55]}"
+            col = self.theme.accent
+            self._show_alert("ARCHON LIVE // MCP", f"Executing {tool_name} ...", auto_hide_ms=4500)
+        elif stage == "failed":
+            txt = f"MCP FAILED: {tool_name} ({duration_ms:.0f}ms)"
+            col = self.theme.danger
+            self._show_alert("ARCHON ERROR", f"{tool_name} failed: {summary[:100]}")
+        else:
+            txt = f"MCP DONE: {tool_name} ({duration_ms:.0f}ms)"
+            col = self.theme.emerald
+            self._show_alert("ARCHON LIVE // DONE", f"{tool_name} completed in {duration_ms:.0f}ms", auto_hide_ms=4000)
+        if hasattr(self, "lblArchonLive"):
+            self.lblArchonLive.setText(txt)
+            self.lblArchonLive.setStyleSheet(f"color: {col}; font-weight: bold; font-size: 10.5px; background: transparent;")
+
     @Slot(str, str)
-    def _show_alert(self, title: str, message: str) -> None:
+    def _show_alert(self, title: str, message: str, auto_hide_ms: int = 0) -> None:
+        if self._studio_fullscreen:
+            return
         self.lblAlertText.setText(f"[{title.upper()}] {message}")
         self.alertFrame.setStyleSheet(
             f"background-color: {self.theme.bg_card}; border: 1px solid {self.theme.accent}; "
             f"border-left: 4px solid {self.theme.emerald}; border-radius: 8px;"
         )
         self.alertFrame.setVisible(True)
+        if not hasattr(self, "_alert_timer"):
+            self._alert_timer = QTimer(self)
+            self._alert_timer.setSingleShot(True)
+            self._alert_timer.timeout.connect(lambda: self.alertFrame.setVisible(False))
+        self._alert_timer.stop()
+        if auto_hide_ms > 0:
+            self._alert_timer.start(auto_hide_ms)
 
     @Slot(str, str)
     def _append_log(self, source: str, message: str) -> None:
@@ -872,7 +1256,7 @@ class Window1(QMainWindow):
             f"color: {col}; background-color: {self.theme.bg_card}; border: 1px solid {col}; "
             f"padding: 4px 10px; border-radius: 6px; font-weight: bold;"
         )
-        self.lblSideMcp.setText(f"● FASTMCP :{self.bridge.mcp_port} {state}")
+        self.lblSideMcp.setText(f"● :{self.bridge.mcp_port}" if self._sidebar_collapsed else f"● FASTMCP :{self.bridge.mcp_port} {state}")
         self.lblSideMcp.setStyleSheet(f"color: {col}; font-weight: bold; background: transparent;")
 
     def _tick_clock(self) -> None:
@@ -888,9 +1272,9 @@ class Window1(QMainWindow):
         self.lblHostMeta.setText(
             f"HOST: {t['hostname']}  |  OS: {t['os']}  |  IP: {t['local_ip']}  |  UPTIME: {t['uptime']}"
         )
-        self.lblSideCpu.setText(f"CPU: {cpu:.1f}%")
+        self.lblSideCpu.setText(f"C:{cpu:.0f}%" if self._sidebar_collapsed else f"CPU: {cpu:.1f}%")
         self.barSideCpu.setValue(int(cpu))
-        self.lblSideRam.setText(f"RAM: {ram:.1f}%")
+        self.lblSideRam.setText(f"R:{ram:.0f}%" if self._sidebar_collapsed else f"RAM: {ram:.1f}%")
         self.barSideRam.setValue(int(ram))
         self.lblSideDisk.setText(f"DISK: {disk:.1f}%")
         self.barSideDisk.setValue(int(disk))
@@ -1082,4 +1466,6 @@ class Window1(QMainWindow):
     def closeEvent(self, event) -> None:
         if self.mcp_server is not None:
             self.mcp_server.stop()
+        if self.agentflow_server is not None:
+            self.agentflow_server.stop()
         super().closeEvent(event)

@@ -36,8 +36,10 @@ CAPTURES_DIR.mkdir(parents=True, exist_ok=True)
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
+AGENTFLOW_PORT = int(os.getenv("AGENTFLOW_PORT", "8000"))
+AGENTFLOW_URL = os.getenv("AGENTFLOW_URL", f"http://{DEFAULT_HOST}:{AGENTFLOW_PORT}").rstrip("/")
 VALID_THEMES = {"obsidian_neural", "crimson_kernel", "cyber_cyan", "amber_breaker"}
-VALID_TABS = {"command", "topology", "processes", "terminal", "automation", "mcp"}
+VALID_TABS = {"command", "topology", "processes", "terminal", "automation", "mcp", "agentflow", "studio", "archon"}
 
 APP_ALIASES: dict[str, list[str]] = {
     "notepad": ["notepad.exe"],
@@ -423,10 +425,59 @@ class _HeadlessBridge:
         }
 
 
+def _post_archon_event(
+    stage: str,
+    tool_name: str,
+    params: dict[str, Any],
+    result: Any = None,
+    duration_ms: float = 0.0,
+    error: str = "",
+) -> None:
+    """Forward live MCP tool activity to embedded AgentFlow Studio without blocking."""
+    def _send() -> None:
+        try:
+            httpx.post(
+                f"{AGENTFLOW_URL}/api/archon/mcp-event",
+                json={
+                    "source": "nexus-scifi-controller",
+                    "stage": stage,
+                    "tool_name": tool_name,
+                    "params": params,
+                    "result": result,
+                    "duration_ms": duration_ms,
+                    "error": error,
+                },
+                timeout=1.5,
+            )
+        except Exception:
+            pass
+
+    threading.Thread(target=_send, daemon=True, name="ArchonEventSync").start()
+
+
 def execute_action(
     action: str, params: dict[str, Any], controller: SystemController, bridge: Any
 ) -> dict[str, Any]:
-    """Dispatch an MCP or bridge action across system controls and UI signals."""
+    """Dispatch an MCP or bridge action across system controls, HUD signals, and AgentFlow Studio."""
+    if hasattr(bridge, "mcp_activity_updated"):
+        bridge.mcp_activity_updated.emit("started", action, str(params)[:120], 0.0)
+    _post_archon_event("started", action, params)
+    t0 = time.perf_counter()
+    res = _execute_action_core(action, params, controller, bridge)
+    dur_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    ok = bool(res.get("ok", True))
+    stage = "completed" if ok else "failed"
+    summary = res.get("error", "") if not ok else str(res)[:120]
+    if hasattr(bridge, "mcp_activity_updated"):
+        bridge.mcp_activity_updated.emit(stage, action, summary, dur_ms)
+    _post_archon_event(stage, action, params, result=res, duration_ms=dur_ms, error=res.get("error", ""))
+    return res
+
+
+def _execute_action_core(
+    action: str, params: dict[str, Any], controller: SystemController, bridge: Any
+) -> dict[str, Any]:
+    """Inner action dispatcher."""
     if action == "get_dashboard_state":
         bridge.record_mcp_call("get_dashboard_state", "telemetry snapshot")
         return {
@@ -566,6 +617,61 @@ def execute_action(
         bridge.record_mcp_call("system_power_action", f"{act} (confirm={confirm})")
         return res
 
+    if action == "open_agentflow_studio":
+        section = str(params.get("section", "workflow_canvas")).strip()
+        bridge.current_tab = "agentflow"
+        if hasattr(bridge, "tab_requested"):
+            bridge.tab_requested.emit("agentflow")
+        try:
+            httpx.post(f"{AGENTFLOW_URL}/api/archon/navigate", params={"section": section}, timeout=2.0)
+        except Exception:
+            pass
+        bridge.record_mcp_call("open_agentflow_studio", section)
+        return {"ok": True, "tab": "agentflow", "section": section}
+
+    if action == "list_agentflow_workflows":
+        try:
+            r = httpx.get(f"{AGENTFLOW_URL}/api/workflows", timeout=4.0)
+            r.raise_for_status()
+            wfs = [
+                {"workflow_id": w["workflow_id"], "name": w["name"], "description": w.get("description", "")}
+                for w in r.json().get("workflows", [])
+            ]
+            bridge.record_mcp_call("list_agentflow_workflows", f"{len(wfs)} workflows")
+            return {"ok": True, "workflows": wfs}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    if action == "run_agentflow_workflow":
+        wf_id = str(params.get("workflow_id", "")).strip()
+        inputs = params.get("inputs") or {}
+        if not wf_id:
+            return {"ok": False, "error": "workflow_id is required"}
+        if hasattr(bridge, "tab_requested"):
+            bridge.tab_requested.emit("agentflow")
+        try:
+            httpx.post(f"{AGENTFLOW_URL}/api/archon/navigate", params={"section": "workflow_canvas"}, timeout=1.5)
+            r = httpx.post(f"{AGENTFLOW_URL}/api/executions/start", json={"workflow_id": wf_id, "inputs": inputs}, timeout=5.0)
+            r.raise_for_status()
+            bridge.record_mcp_call("run_agentflow_workflow", wf_id)
+            return {"ok": True, **r.json()}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    if action == "ask_archon":
+        prompt = str(params.get("prompt", "")).strip()
+        if not prompt:
+            return {"ok": False, "error": "prompt cannot be empty"}
+        if hasattr(bridge, "tab_requested"):
+            bridge.tab_requested.emit("agentflow")
+        try:
+            r = httpx.post(f"{AGENTFLOW_URL}/api/archon/ask", json={"prompt": prompt}, timeout=8.0)
+            r.raise_for_status()
+            bridge.record_mcp_call("ask_archon", prompt[:45])
+            return {"ok": True, **r.json()}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
     return {"ok": False, "error": f"Unknown action '{action}'"}
 
 
@@ -691,6 +797,26 @@ def create_mcp_server(
         return _dispatch("system_power_action", {"action": action, "confirm": confirm})
 
     @mcp.tool()
+    def open_agentflow_studio(section: str = "workflow_canvas") -> dict[str, Any]:
+        """Switch NEXUS-OS to the embedded AgentFlow Studio tab and open the requested section."""
+        return _dispatch("open_agentflow_studio", {"section": section})
+
+    @mcp.tool()
+    def list_agentflow_workflows() -> dict[str, Any]:
+        """List saved workflows inside AgentFlow Studio."""
+        return _dispatch("list_agentflow_workflows")
+
+    @mcp.tool()
+    def run_agentflow_workflow(workflow_id: str, inputs: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Execute an AgentFlow Studio workflow and show live node/edge animations inside NEXUS-OS."""
+        return _dispatch("run_agentflow_workflow", {"workflow_id": workflow_id, "inputs": inputs or {}})
+
+    @mcp.tool()
+    def ask_archon(prompt: str) -> dict[str, Any]:
+        """Send a natural-language directive to ARCHON inside AgentFlow Studio to execute via MCP & LLMs."""
+        return _dispatch("ask_archon", {"prompt": prompt})
+
+    @mcp.tool()
     def launch_dashboard_gui() -> dict[str, Any]:
         """Launch the NEXUS PySide6 Dashboard GUI if not already running."""
         if proxy_url:
@@ -756,6 +882,55 @@ class EmbeddedMcpServer:
             self._server.should_exit = True
 
 
+class EmbeddedAgentFlowServer:
+    """Runs AgentFlow Studio FastAPI + React Web UI inside NEXUS-OS on :8000."""
+
+    def __init__(self, bridge: Any, host: str = DEFAULT_HOST, port: int = AGENTFLOW_PORT) -> None:
+        self.bridge = bridge
+        self.host = host
+        self.port = port
+        self._server: uvicorn.Server | None = None
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        if self._thread and self._thread.is_alive():
+            return
+        # Skip if already running externally
+        try:
+            if httpx.get(f"http://{self.host}:{self.port}/health", timeout=0.6).status_code == 200:
+                if hasattr(self.bridge, "log_event"):
+                    self.bridge.log_event.emit("AGENTFLOW", f"Attached to live AgentFlow Studio at http://{self.host}:{self.port}")
+                return
+        except Exception:
+            pass
+        self._thread = threading.Thread(target=self._run, daemon=True, name="AgentFlow-Studio")
+        self._thread.start()
+
+    def _run(self) -> None:
+        from backend.main import app as agentflow_app
+
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        server = uvicorn.Server(
+            uvicorn.Config(agentflow_app, host=self.host, port=self.port, log_level="warning", access_log=False)
+        )
+        server.install_signal_handlers = lambda: None  # type: ignore[method-assign]
+        self._server = server
+        if hasattr(self.bridge, "log_event"):
+            self.bridge.log_event.emit("AGENTFLOW", f"Embedded Studio online at http://{self.host}:{self.port}")
+        try:
+            loop.run_until_complete(server.serve())
+        except Exception as exc:
+            if hasattr(self.bridge, "log_event"):
+                self.bridge.log_event.emit("ERROR", f"AgentFlow Studio server error: {exc}")
+        finally:
+            loop.close()
+
+    def stop(self) -> None:
+        if self._server is not None:
+            self._server.should_exit = True
+
+
 def main() -> int:
     if "--stdio" in sys.argv:
         mcp = create_mcp_server(proxy_url=f"http://{DEFAULT_HOST}:{DEFAULT_PORT}")
@@ -769,9 +944,16 @@ def main() -> int:
     controller = SystemController()
     bridge = DashboardBridge()
     mcp_server = EmbeddedMcpServer(controller, bridge, DEFAULT_HOST, DEFAULT_PORT)
-    win = Window1(controller=controller, bridge=bridge, base_dir=BASE_DIR, mcp_server=mcp_server)
+    agentflow_server = EmbeddedAgentFlowServer(bridge, DEFAULT_HOST, AGENTFLOW_PORT)
+    win = Window1(
+        controller=controller,
+        bridge=bridge,
+        base_dir=BASE_DIR,
+        mcp_server=mcp_server,
+        agentflow_server=agentflow_server,
+    )
     win.show()
-    
+
     return app.exec()
 
 

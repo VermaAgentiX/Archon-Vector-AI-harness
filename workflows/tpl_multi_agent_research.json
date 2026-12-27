@@ -1,0 +1,189 @@
+{
+  "workflow_id": "tpl_multi_agent_research",
+  "name": "04 // Multi-Agent Research System",
+  "description": "Planner -> Parallel Research & Coding Agents -> Multi-Agent Coordinator",
+  "version": 1,
+  "is_favorite": false,
+  "tags": [
+    "starter",
+    "multi-agent"
+  ],
+  "nodes": [
+    {
+      "id": "in_1",
+      "type": "user_input",
+      "label": "Objective",
+      "category": "io",
+      "position": {
+        "x": 60.0,
+        "y": 200.0
+      },
+      "config": {
+        "text": "Design an observable retry policy for MCP tool invocations."
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "plan_1",
+      "type": "planner_agent",
+      "label": "Planner Agent",
+      "category": "agent",
+      "position": {
+        "x": 320.0,
+        "y": 200.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "res_1",
+      "type": "research_agent",
+      "label": "Research Agent",
+      "category": "agent",
+      "position": {
+        "x": 610.0,
+        "y": 90.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "mcp_servers": [
+          "workspace-tools"
+        ]
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "code_1",
+      "type": "coding_agent",
+      "label": "Coding Agent",
+      "category": "agent",
+      "position": {
+        "x": 610.0,
+        "y": 310.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "coord_1",
+      "type": "multi_agent_coordinator",
+      "label": "Coordinator",
+      "category": "agent",
+      "position": {
+        "x": 910.0,
+        "y": 200.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "out_1",
+      "type": "text_output",
+      "label": "Final Spec",
+      "category": "io",
+      "position": {
+        "x": 1190.0,
+        "y": 200.0
+      },
+      "config": {},
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "in_1",
+      "target": "plan_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e2",
+      "source": "plan_1",
+      "target": "res_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e3",
+      "source": "plan_1",
+      "target": "code_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e4",
+      "source": "res_1",
+      "target": "coord_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e5",
+      "source": "code_1",
+      "target": "coord_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e6",
+      "source": "coord_1",
+      "target": "out_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    }
+  ],
+  "metadata": {}
+}

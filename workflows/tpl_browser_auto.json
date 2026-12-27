@@ -1,0 +1,124 @@
+{
+  "workflow_id": "tpl_browser_auto",
+  "name": "03 // Browser & API Research Agent",
+  "description": "HTTP API fetch -> JSON Parser -> Research Agent synthesis",
+  "version": 1,
+  "is_favorite": false,
+  "tags": [
+    "starter",
+    "browser",
+    "api"
+  ],
+  "nodes": [
+    {
+      "id": "in_1",
+      "type": "user_input",
+      "label": "Endpoint Target",
+      "category": "io",
+      "position": {
+        "x": 80.0,
+        "y": 180.0
+      },
+      "config": {
+        "text": "Inspect API payload"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "http_1",
+      "type": "http_client",
+      "label": "Fetch Endpoint",
+      "category": "python",
+      "position": {
+        "x": 350.0,
+        "y": 180.0
+      },
+      "config": {
+        "method": "GET",
+        "url": "https://httpbin.org/json"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "agent_1",
+      "type": "browser_agent",
+      "label": "Browser Research Agent",
+      "category": "agent",
+      "position": {
+        "x": 640.0,
+        "y": 180.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "mcp_servers": [
+          "workspace-tools"
+        ],
+        "max_iterations": 4
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "out_1",
+      "type": "text_output",
+      "label": "Report Output",
+      "category": "io",
+      "position": {
+        "x": 940.0,
+        "y": 180.0
+      },
+      "config": {},
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "in_1",
+      "target": "http_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e2",
+      "source": "http_1",
+      "target": "agent_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e3",
+      "source": "agent_1",
+      "target": "out_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    }
+  ],
+  "metadata": {}
+}

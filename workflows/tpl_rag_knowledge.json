@@ -1,0 +1,119 @@
+{
+  "workflow_id": "tpl_rag_knowledge",
+  "name": "05 // RAG Knowledge Assistant",
+  "description": "Queries Vector Store memory -> Prompt Template -> LLM -> Memory Writer",
+  "version": 2,
+  "is_favorite": false,
+  "tags": [],
+  "nodes": [
+    {
+      "id": "in_1",
+      "type": "user_input",
+      "label": "Knowledge Query",
+      "category": "io",
+      "position": {
+        "x": 80.0,
+        "y": 180.0
+      },
+      "config": {
+        "text": "What FastMCP tools are available?"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "vec_1",
+      "type": "vector_store",
+      "label": "Vector Store Lookup",
+      "category": "memory",
+      "position": {
+        "x": 360.0,
+        "y": 180.0
+      },
+      "config": {
+        "namespace": "knowledge",
+        "top_k": 5
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "llm_1",
+      "type": "gemini_model",
+      "label": "Grounded Synthesizer",
+      "category": "ai_llm",
+      "position": {
+        "x": 650.0,
+        "y": 180.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "mem_w",
+      "type": "memory_writer",
+      "label": "Save Interaction",
+      "category": "memory",
+      "position": {
+        "x": 940.0,
+        "y": 180.0
+      },
+      "config": {
+        "namespace": "knowledge",
+        "memory_type": "long_term"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "in_1",
+      "target": "vec_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e2",
+      "source": "vec_1",
+      "target": "llm_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e3",
+      "source": "llm_1",
+      "target": "mem_w",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    }
+  ],
+  "metadata": {}
+}

@@ -1,0 +1,119 @@
+{
+  "workflow_id": "tpl_coding_assistant",
+  "name": "06 // AI Coding Assistant",
+  "description": "Reads workspace file -> Coding Agent -> RestrictedPython verification",
+  "version": 1,
+  "is_favorite": false,
+  "tags": [
+    "starter",
+    "coding"
+  ],
+  "nodes": [
+    {
+      "id": "in_1",
+      "type": "file_input",
+      "label": "Source File",
+      "category": "io",
+      "position": {
+        "x": 80.0,
+        "y": 180.0
+      },
+      "config": {
+        "path": "requirements.txt"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "fr_1",
+      "type": "file_reader",
+      "label": "Read File",
+      "category": "python",
+      "position": {
+        "x": 350.0,
+        "y": 180.0
+      },
+      "config": {
+        "path": "requirements.txt",
+        "max_chars": 3000
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "code_1",
+      "type": "coding_agent",
+      "label": "Coding Agent",
+      "category": "agent",
+      "position": {
+        "x": 640.0,
+        "y": 180.0
+      },
+      "config": {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash"
+      },
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    },
+    {
+      "id": "out_1",
+      "type": "text_output",
+      "label": "Code Review",
+      "category": "io",
+      "position": {
+        "x": 930.0,
+        "y": 180.0
+      },
+      "config": {},
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "output"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "in_1",
+      "target": "fr_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e2",
+      "source": "fr_1",
+      "target": "code_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    },
+    {
+      "id": "e3",
+      "source": "code_1",
+      "target": "out_1",
+      "sourceHandle": null,
+      "targetHandle": null,
+      "condition": null,
+      "label": null
+    }
+  ],
+  "metadata": {}
+}
